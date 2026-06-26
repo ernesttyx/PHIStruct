@@ -128,6 +128,52 @@ We also release a [dataset of protein structures](https://doi.org/10.5281/zenodo
 
 ↑ _Return to [Table of Contents](https://github.com/bioinfodlsu/PHIStruct?tab=readme-ov-file#table-of-contents)._
 
+## 💡 Running Without a GPU (Windows Native / Any CPU)
+
+If you do not have access to a GPU or prefer not to use WSL, you can still reproduce the **classifier training and evaluation** results using our precomputed SaProt embeddings — no GPU, no Foldseek, and no `init.sh` required.
+
+> **What you can do:** Train the MLP classifier and reproduce the similarity-stratified F1 results from the paper.  
+> **What you cannot do:** Generate SaProt embeddings for *new* phages (that still requires a GPU and `init.sh`).
+
+### Prerequisites
+
+1. Download `consolidated.tar.gz` from this [link](https://drive.google.com/file/d/1yQSXwlb37dm2ZLXGJHdIM5vmrzwPAwvI/view?usp=sharing) and extract it inside `experiments/data/inphared/` so that the following file exists:
+   ```
+   experiments/data/inphared/consolidated/rbp_embeddings_saprot_relaxed_r3.csv
+   ```
+
+2. Download `fasta.tar.gz` from this [link](https://drive.google.com/file/d/1NMFR3JrrrCHLoCMQp2nia4dgtcXs5x05/view?usp=sharing) and extract it inside `experiments/data/inphared/` so that the following files exist:
+   ```
+   experiments/data/inphared/fasta/complete-struct-40.fasta.clstr
+   experiments/data/inphared/fasta/complete-struct-60.fasta.clstr
+   experiments/data/inphared/fasta/complete-struct-80.fasta.clstr
+   experiments/data/inphared/fasta/complete-struct-100.fasta.clstr
+   ```
+
+3. Install the (CPU-only) dependencies:
+   ```
+   pip install pandas numpy scikit-learn imbalanced-learn
+   ```
+
+### Running the CPU pipeline
+
+From the `experiments/` directory:
+
+```
+python run_cpu.py
+```
+
+This trains the MLP classifier across all four similarity bands (≤40%, ≤60%, ≤80%, ≤100%) and prints macro F1 and per-class F1 for each band. Results will vary slightly across runs due to stochastic training (Adam + dropout + SMOTETomek), but should be within ±0.01 of the values reported in the paper.
+
+Optional flags:
+```
+python run_cpu.py --similarity 40 80          # evaluate specific bands only
+python run_cpu.py --output results.txt        # save report to file
+python run_cpu.py --seed 42                   # set random seed (default: 42)
+```
+
+> **Note:** Some variation from the paper's numbers is expected — the MLP uses stochastic training and results depend on the random seed, sklearn version, and imbalanced-learn version. The committed result pickles in `experiments/temp/results/` are the team's original outputs and can be used as reference.
+
 ## 🧪 Reproducing Our Results
 
 ### Project Structure
